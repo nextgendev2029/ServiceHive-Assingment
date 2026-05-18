@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  mongo:
+    image: mongo:latest
+    container_name: gigflow_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - gigflow_network
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: gigflow_backend
+    ports:
+      - "5050:5050"
+    environment:
+      - PORT=5050
+      - MONGO_URI=mongodb://mongo:27017/gigflow
+      - JWT_SECRET=supersecretjwtsecretkey_must_be_long_and_secure_key
+      - JWT_EXPIRES_IN=7d
+      - CORS_ORIGIN=http://localhost:8080
+      - NODE_ENV=production
+      - ADMIN_EMAIL=admin@gigflow.com
+      - ADMIN_PASSWORD=Admin@123456
+      - ADMIN_NAME=Admin User
+    depends_on:
+      - mongo
+    networks:
+      - gigflow_network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: gigflow_frontend
+    ports:
+      - "8080:80"
+    networks:
+      - gigflow_network
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
+
+networks:
+  gigflow_network:
+    driver: bridge

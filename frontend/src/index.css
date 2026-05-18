@@ -1,0 +1,45 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  body {
+    @apply bg-[#FBFBFA] text-[#1A1A1A] font-sans antialiased transition-colors duration-200 ease-in-out;
+  }
+  
+  html.dark body {
+    @apply bg-[#0C0C0C] text-[#EEEEEC];
+  }
+
+  /* Custom input defaults for Notion style fields */
+  input, select, textarea {
+    @apply focus:outline-none focus:ring-1 focus:ring-stone-400 dark:focus:ring-stone-500 transition-all duration-150;
+  }
+}
+
+/* Custom scrollbars for table panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-stone-200 dark:bg-stone-800 rounded;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-stone-300 dark:bg-stone-700;
+}

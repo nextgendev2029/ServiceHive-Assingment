@@ -1,0 +1,315 @@
+openapi: 3.0.0
+info:
+  title: GigFlow - Smart Leads Dashboard API
+  version: 1.0.0
+  description: High-performance, production-quality Express + Mongoose API for managing sales leads and compiling dashboard metrics.
+servers:
+  - url: /api
+    description: Local development API Gateway
+paths:
+  /auth/register:
+    post:
+      summary: Register a new SALES user
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - email
+                - password
+              properties:
+                name:
+                  type: string
+                  example: Sales Representative
+                email:
+                  type: string
+                  format: email
+                  example: sales@gigflow.com
+                password:
+                  type: string
+                  format: password
+                  minLength: 6
+                  example: Sales@123456
+      responses:
+        '201':
+          description: User registered successfully
+        '400':
+          description: Validation error
+        '409':
+          description: Email already in use
+
+  /auth/login:
+    post:
+      summary: Authenticate user and receive JWT
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: admin@gigflow.com
+                password:
+                  type: string
+                  format: password
+                  example: Admin@123456
+      responses:
+        '200':
+          description: Login successful
+        '401':
+          description: Invalid email or password
+
+  /auth/me:
+    get:
+      summary: Get details of currently authenticated user
+      tags:
+        - Authentication
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Profile retrieved successfully
+        '401':
+          description: Unauthorized
+
+  /leads:
+    post:
+      summary: Create a new lead
+      tags:
+        - Leads
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeadInput'
+      responses:
+        '201':
+          description: Lead created successfully
+        '401':
+          description: Unauthorized
+    get:
+      summary: Retrieve paginated list of leads with filters
+      tags:
+        - Leads
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          description: Page number (1-based)
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          description: Maximum items per page
+          schema:
+            type: integer
+            default: 10
+        - name: status
+          in: query
+          description: Filter leads by status
+          schema:
+            type: string
+            enum: [New, Contacted, Qualified, Lost]
+        - name: source
+          in: query
+          description: Filter leads by marketing source
+          schema:
+            type: string
+            enum: [Website, Instagram, Referral]
+        - name: search
+          in: query
+          description: Search leads by name or email (regex, case-insensitive)
+          schema:
+            type: string
+        - name: sort
+          in: query
+          description: Sort order
+          schema:
+            type: string
+            enum: [latest, oldest]
+            default: latest
+      responses:
+        '200':
+          description: Leads retrieved successfully
+
+  /leads/{id}:
+    get:
+      summary: Get a specific lead's details
+      tags:
+        - Leads
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lead found
+        '404':
+          description: Lead not found
+    patch:
+      summary: Update an existing lead
+      tags:
+        - Leads
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeadUpdate'
+      responses:
+        '200':
+          description: Lead updated successfully
+        '403':
+          description: Forbidden (editing another user's lead)
+    delete:
+      summary: Delete an existing lead
+      tags:
+        - Leads
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lead deleted successfully
+
+  /leads/export/csv:
+    get:
+      summary: Export matching filtered leads as a CSV download
+      tags:
+        - Leads
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: source
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: sort
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: CSV stream returned
+          content:
+            text/csv:
+              schema:
+                type: string
+
+  /dashboard/stats:
+    get:
+      summary: Aggregate statistical counts and metrics
+      tags:
+        - Dashboard
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Statistics aggregated successfully
+
+  /users:
+    get:
+      summary: Retrieve all registered users (Admin only)
+      tags:
+        - User Directory
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Users list retrieved
+        '403':
+          description: Forbidden (Sales trying to read user list)
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    LeadInput:
+      type: object
+      required:
+        - name
+        - email
+        - source
+      properties:
+        name:
+          type: string
+          example: Jane Doe
+        email:
+          type: string
+          format: email
+          example: jane@domain.com
+        status:
+          type: string
+          enum: [New, Contacted, Qualified, Lost]
+          default: New
+        source:
+          type: string
+          enum: [Website, Instagram, Referral]
+          example: Instagram
+        owner:
+          type: string
+          description: Mongoose ObjectId (Admin only, defaults to self)
+          example: 6649175cb94285b00c3b889b
+    LeadUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        status:
+          type: string
+          enum: [New, Contacted, Qualified, Lost]
+        source:
+          type: string
+          enum: [Website, Instagram, Referral]
+        owner:
+          type: string
+          description: Mongoose ObjectId (Admin only)
