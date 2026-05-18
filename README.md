@@ -8,10 +8,9 @@ Full-stack MERN + TypeScript lead management dashboard built for the ServiceHive
 
 | Resource | URL |
 | :--- | :--- |
-| **GitHub Repository** | [github.com/nextgendev2029/ServiceHive-Assingment](https://github.com/nextgendev2029/ServiceHive-Assingment) |
-| **Live Frontend** | Pending deployment |
-| **Live Backend / API** | Pending deployment |
-| **API Documentation** | Pending deployment |
+| **Live Frontend** | [service-hive-assingment.vercel.app](https://service-hive-assingment.vercel.app/) |
+| **Live Backend / API** | [gigflow-backend-ls48.onrender.com](https://gigflow-backend-ls48.onrender.com/) |
+| **API Documentation** | [gigflow-backend-ls48.onrender.com/api/docs](https://gigflow-backend-ls48.onrender.com/api/docs) |
 
 ---
 
