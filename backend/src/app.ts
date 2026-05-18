@@ -39,7 +39,7 @@ if (env.NODE_ENV === 'development') {
 // 2. Swagger API Documentation Route
 // Serve the raw openapi.yaml spec
 app.get('/api/docs/openapi.yaml', (_req, res) => {
-  res.sendFile(path.join(__dirname, 'docs/openapi.yaml'));
+  res.sendFile(path.join(process.cwd(), 'src', 'docs', 'openapi.yaml'));
 });
 
 // Serve the customized visual Swagger UI
